@@ -1,4 +1,4 @@
-# Hakola Small Letter
+# Hakola Small Letter v0.1.0
 
 Kevyt työpöytäsovellus käsinkirjoitetun näköisten kirjeiden kirjoittamiseen, muotoiluun ja tulostamiseen/PDF-tallennukseen `pywebview`-ikkunassa.
 
