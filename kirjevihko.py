@@ -53,7 +53,7 @@ if __name__ == "__main__":
     html_path = get_html_path()
     api = Api()
     window = webview.create_window(
-        "Hakola Small Letter",
+        "Hakola Small Letter v0.1.0",
         url=html_path.as_uri(),
         js_api=api,
         maximized=True,
