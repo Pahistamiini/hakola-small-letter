@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<title>Hakola Small Letter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: #2c2f36;
+    font-family: Segoe UI, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .bar {
+    background: #1c1f24;
+    color: #eee;
+    padding: 8px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    border-bottom: 1px solid #343942;
+  }
+
+  button {
+    background: #323741;
+    color: #fff;
+    border: 1px solid #4a5160;
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  button:hover { background: #414856; }
+  button.active { background: #3a4f66; border-color: #5b82ad; }
+  button.primary { background: #2c5b88; border-color: #3a73a8; }
+
+  .sig-box {
+    display: none;
+    background: #242830;
+    color: #eee;
+    padding: 8px 14px;
+    gap: 8px;
+    align-items: center;
+    border-bottom: 1px solid #343942;
+    font-size: 13px;
+  }
+
+  .sig-box.show { display: flex; }
+
+  .sig-box input {
+    width: 320px;
+    padding: 5px 8px;
+    background: #14161a;
+    color: #fff;
+    border: 1px solid #4a5160;
+    border-radius: 4px;
+  }
+
+  .area {
+    flex: 1;
+    overflow: auto;
+    padding: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .sheet {
+    width: 210mm;
+    min-height: 297mm;
+    background: #fffdf9;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    padding: 32px 48px 48px 92px;
+    background-image:
+      linear-gradient(to right, transparent 74px, #e8a5a5 74px, #e8a5a5 76px, transparent 76px),
+      linear-gradient(to right, #dbe6f2 1px, transparent 1px),
+      linear-gradient(to bottom, #dbe6f2 1px, transparent 1px);
+    background-size: 100% 100%, 32px 32px, 32px 32px;
+  }
+
+  .sheet.no-grid {
+    background-image: none;
+  }
+
+  #dateTop {
+    display: none;
+    text-align: right;
+    font-family: 'Dancing Script', cursive;
+    font-size: 24px;
+    line-height: 32px;
+    height: 32px;
+    margin-bottom: 32px;
+    color: #1e2430;
+  }
+
+  #dateTop.show { display: block; }
+
+  #letterText {
+    width: 100%;
+    min-height: 540px;
+    border: 0;
+    outline: 0;
+    resize: none;
+    background: transparent;
+    font-family: 'Dancing Script', cursive;
+    font-size: 24px;
+    line-height: 32px;
+    color: #1e2430;
+    caret-color: #1e2430;
+    text-align: left;
+    tab-size: 4;
+    overflow: hidden;
+    display: block;
+  }
+
+  #sigBottom {
+    display: none;
+    margin-top: 112px;
+    text-align: center;
+    font-family: 'Dancing Script', cursive;
+    font-size: 25px;
+    line-height: 32px;
+    color: #1e2430;
+    white-space: pre-line;
+  }
+
+  #sigBottom.show { display: block; }
+
+  .status {
+    background: #1c1f24;
+    color: #9ca3af;
+    font-size: 12px;
+    padding: 5px 14px;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #343942;
+  }
+
+  @media print {
+    @page { size: A4; margin: 0; }
+    body { background: #fff; height: auto; overflow: visible; }
+    .bar, .sig-box, .status { display: none !important; }
+    .area { padding: 0; overflow: visible; display: block; }
+    .sheet { box-shadow: none; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .sheet.no-grid { background-image: none !important; background: #fff !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <button type="button" id="bNew">Uusi</button>
+    <button type="button" id="bOpen">Avaa</button>
+    <button type="button" id="bSave">Tallenna</button>
+    <button type="button" id="bSaveAs">Tallenna nimellä</button>
+    <button type="button" id="bDate">Päiväys</button>
+    <button type="button" id="bSig">Allekirjoitus</button>
+    <button type="button" id="bEditSig">Muokkaa allekirjoitusta</button>
+    <button type="button" id="bLeft" class="active">Vasemmalle</button>
+    <button type="button" id="bCenter">Keskitä</button>
+    <button type="button" id="bRight">Oikealle</button>
+    <label style="color:#eee;font-size:13px;display:flex;align-items:center;gap:5px;margin-left:6px;">
+      <input type="checkbox" id="cGrid" checked> Ruudukko
+    </label>
+    <button type="button" class="primary" id="bPrint">Tulosta / PDF</button>
+  </div>
+
+  <div class="sig-box" id="sigBox">
+    <span>Allekirjoitus:</span>
+    <input type="text" id="sigInput" value="Terveisin, Janne">
+    <button type="button" class="primary" id="bApplySig">Tallenna</button>
+  </div>
+
+  <div class="area">
+    <div class="sheet" id="sheet">
+      <div id="dateTop"></div>
+      <textarea id="letterText" spellcheck="false" placeholder="Kirjoita kirjeesi tähän..."></textarea>
+      <div id="sigBottom"></div>
+    </div>
+  </div>
+
+  <div class="status">
+    <span id="stFile">Nimetön.txt</span>
+    <span id="stChars">0 merkkiä</span>
+  </div>
+
+<script>
+  const sheet = document.getElementById('sheet');
+  const dateTop = document.getElementById('dateTop');
+  const letterText = document.getElementById('letterText');
+  const sigBottom = document.getElementById('sigBottom');
+  const sigBox = document.getElementById('sigBox');
+  const sigInput = document.getElementById('sigInput');
+  const stFile = document.getElementById('stFile');
+  const stChars = document.getElementById('stChars');
+  const cGrid = document.getElementById('cGrid');
+  const bLeft = document.getElementById('bLeft');
+  const bCenter = document.getElementById('bCenter');
+  const bRight = document.getElementById('bRight');
+
+  let currentPath = null;
+  let dirty = false;
+  let showDate = false;
+  let showSig = false;
+  let sigValue = 'Terveisin,\nJanne';
+
+  function todayFi() {
+    const d = new Date();
+    return `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+  }
+
+  function resizeBox() {
+    letterText.style.height = 'auto';
+    letterText.style.height = Math.max(460, letterText.scrollHeight + 16) + 'px';
+  }
+
+  function updateStatus() {
+    const name = currentPath ? currentPath.split(/[\\/]/).pop() : 'Nimetön.txt';
+    stFile.textContent = name + (dirty ? ' *' : '');
+    const extra = (showDate ? todayFi().length : 0) + (showSig ? sigValue.length : 0);
+    stChars.textContent = (letterText.value.length + extra) + ' merkkiä';
+  }
+
+  function setAlign(align) {
+    letterText.style.textAlign = align;
+    bLeft.classList.toggle('active', align === 'left');
+    bCenter.classList.toggle('active', align === 'center');
+    bRight.classList.toggle('active', align === 'right');
+    letterText.focus();
+  }
+
+  bLeft.addEventListener('click', () => setAlign('left'));
+  bCenter.addEventListener('click', () => setAlign('center'));
+  bRight.addEventListener('click', () => setAlign('right'));
+
+  document.getElementById('bDate').addEventListener('click', () => {
+    showDate = !showDate;
+    dateTop.textContent = todayFi();
+    dateTop.classList.toggle('show', showDate);
+    dirty = true;
+    updateStatus();
+    resizeBox();
+  });
+
+  document.getElementById('bSig').addEventListener('click', () => {
+    showSig = !showSig;
+    sigBottom.textContent = sigValue;
+    sigBottom.classList.toggle('show', showSig);
+    dirty = true;
+    updateStatus();
+    resizeBox();
+  });
+
+  document.getElementById('bEditSig').addEventListener('click', () => {
+    sigInput.value = sigValue.replace(/\n/g, ' / ');
+    sigBox.classList.toggle('show');
+  });
+
+  document.getElementById('bApplySig').addEventListener('click', () => {
+    sigValue = sigInput.value.replace(/\s*\/\s*/g, '\n');
+    sigBottom.textContent = sigValue;
+    sigBox.classList.remove('show');
+    dirty = true;
+    updateStatus();
+    resizeBox();
+  });
+
+  cGrid.addEventListener('change', () => {
+    sheet.classList.toggle('no-grid', !cGrid.checked);
+  });
+
+  document.getElementById('bPrint').addEventListener('click', () => {
+    window.print();
+  });
+
+  letterText.addEventListener('input', () => {
+    dirty = true;
+    updateStatus();
+    resizeBox();
+  });
+
+  letterText.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const s = letterText.selectionStart;
+      const en = letterText.selectionEnd;
+      letterText.value = letterText.value.slice(0, s) + '    ' + letterText.value.slice(en);
+      letterText.selectionStart = letterText.selectionEnd = s + 4;
+      dirty = true;
+      updateStatus();
+      resizeBox();
+    }
+  });
+
+  function fullText() {
+    const parts = [];
+    if (showDate) parts.push(todayFi());
+    if (letterText.value) parts.push(letterText.value);
+    if (showSig && sigValue.trim()) parts.push('\n\n' + sigValue);
+    return parts.join('\n\n');
+  }
+
+  document.getElementById('bNew').addEventListener('click', () => {
+    letterText.value = '';
+    showDate = false;
+    showSig = false;
+    dateTop.classList.remove('show');
+    sigBottom.classList.remove('show');
+    currentPath = null;
+    dirty = false;
+    updateStatus();
+    resizeBox();
+  });
+
+  document.getElementById('bOpen').addEventListener('click', async () => {
+    const res = await window.pywebview.api.open_file();
+    if (res && res.content !== undefined) {
+      letterText.value = res.content;
+      currentPath = res.path;
+      dirty = false;
+      updateStatus();
+      resizeBox();
+    }
+  });
+
+  document.getElementById('bSave').addEventListener('click', async () => {
+    if (!currentPath) {
+      const p = await window.pywebview.api.save_file_as(fullText());
+      if (p) { currentPath = p; dirty = false; updateStatus(); }
+      return;
+    }
+    const ok = await window.pywebview.api.save_file(currentPath, fullText());
+    if (ok) { dirty = false; updateStatus(); }
+  });
+
+  document.getElementById('bSaveAs').addEventListener('click', async () => {
+    const p = await window.pywebview.api.save_file_as(fullText());
+    if (p) { currentPath = p; dirty = false; updateStatus(); }
+  });
+
+  updateStatus();
+  resizeBox();
+</script>
+</body>
+</html>
