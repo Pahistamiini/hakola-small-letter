@@ -1,0 +1,20 @@
+# Byte-compiled / cache / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# PyInstaller build outputs
+build/
+dist/
+*.spec
+
+# Logs and local temp files
+*.log
+*.tmp
